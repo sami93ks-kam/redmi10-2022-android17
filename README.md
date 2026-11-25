@@ -4,6 +4,10 @@ Jak uruchomić czysty Android 16 i **Android 17** (obrazy GSI) na **Xiaomi Redmi
 
 > **English TL;DR:** Android 16 and 17 GSIs boot on Redmi 10 2022 (selene) **only** on top of the SabriniumROM "Hyper UI" base, which provides the 4.19 kernel together with its matching vendor partition. On stock MIUI (kernel 4.14) every GSI hangs at the MI logo. Flash the Hyper UI base, delete `product_a` and `system_ext_a` in fastbootd, flash the GSI to `system_a`, then format userdata. Tested working: Infinity X 3.12 (A16 QPR2, GAPPS) and RestlessOS 17.0.0 (A17, GrapheneOS-based). Infinity X 4.2 (A17) does **not** boot. VoLTE works through the phh MediaTek R+ IMS package.
 
+<p align="center"><img src="images/android17_redmi10_2022.jpg" width="420" alt="Android 17 na Redmi 10 2022: wersja Androida 17, jądro 4.19.325"></p>
+
+<p align="center"><i>Android 17 (RestlessOS) na Redmi 10 2022, jądro 4.19 z Hyper UI. Krótki film: <a href="images/android17_redmi10_2022.mp4">images/android17_redmi10_2022.mp4</a></i></p>
+
 ⚠️ **Ostrzeżenie:** wszystko robisz na własne ryzyko. Wymagany jest odblokowany bootloader, a każda instalacja kasuje dane. **Nigdy nie blokuj bootloadera** na zmodyfikowanym systemie, bo telefon się nie uruchomi. Nie wgrywaj niczego, co jest przeznaczone dla innego modelu.
 
 ## Co działa (stan na listopad 2026)
