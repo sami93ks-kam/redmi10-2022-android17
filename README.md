@@ -72,6 +72,11 @@ Skrypt ustawia stałe 90 Hz i animacje 0,5x, czyści cache, kompiluje wszystkie 
 ### Problemy z internetem na GSI od Doze-off
 Treble app → Misc → „Universal legacy-kernel BPF fallback” (według notatek wydania).
 
+### Aparat: Selene Camera
+Mój prosty aparat dla tego telefonu: tryby zdjęcie, wideo, noc i PRO, HDR, siatka kadru i poziomica. Nie ma uprawnienia do internetu.
+
+**[Pobierz SeleneCamera-1.0.0.apk](https://github.com/sami93ks-kam/redmi10-2022-android17/releases/tag/camera-v1.0.0)** (Android 10 lub nowszy). To wczesna wersja, podpisana kluczem debug. Lokalizacja GPS w zdjęciach zależy od ustawienia w aplikacji.
+
 ## Diagnostyka: edycja systemu GSI przez OrangeFox
 
 OrangeFox jest w `boot.img` Hyper UI; wejście: Zasilanie + Głośniej. Partycja system GSI to ext4 z funkcją `shared_blocks`, więc da się ją zamontować tylko do odczytu. Żeby móc w niej coś zmienić (np. włączyć ADB od początku startu w `build.prop`):
