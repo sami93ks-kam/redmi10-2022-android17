@@ -2,7 +2,7 @@
 
 Jak uruchomić czysty Android 16 i **Android 17** (obrazy GSI) na **Xiaomi Redmi 10 / Redmi 10 2022** (kodowa nazwa `selene` / `eos`, MediaTek Helio G88, MT6768). Ten telefon nie ma żadnego aktualnego natywnego ROM-u AOSP, a zwykłe GSI zawieszają się na logo MI. Poniżej przepis, który działa, i wyjaśnienie, dlaczego.
 
-> **English TL;DR:** Android 16 and 17 GSIs boot on Redmi 10 2022 (selene) **only** on top of the SabriniumROM "Hyper UI" base, which provides the 4.19 kernel together with its matching vendor partition. On stock MIUI (kernel 4.14) every GSI hangs at the MI logo. Flash the Hyper UI base, delete `product_a` and `system_ext_a` in fastbootd, flash the GSI to `system_a`, then format userdata. Tested working: Infinity X 3.12 (A16 QPR2, GAPPS) and RestlessOS 17.0.0 (A17, GrapheneOS-based). Infinity X 4.2 (A17) does **not** boot. VoLTE works through the phh MediaTek R+ IMS package.
+> **English TL;DR:** Android 16 and 17 GSIs boot on Redmi 10 2022 (selene) **only** on top of the SabriniumROM "Hyper UI" base, which provides the 4.19 kernel together with its matching vendor partition. On stock MIUI (kernel 4.14) every GSI hangs at the MI logo. Flash the Hyper UI base, delete `product_a` and `system_ext_a` in fastbootd, flash the GSI to `system_a`, then format userdata. Tested working: **Infinity X 4.2 GAPPS 20261127 (A17, full Google apps)**, RestlessOS 17.0.0 (A17, GrapheneOS-based) and Infinity X 3.12 (A16 QPR2, GAPPS). The older Infinity X 4.2 build 20261120 does **not** boot. VoLTE works through the phh MediaTek R+ IMS package.
 
 <p align="center"><img src="images/android17_redmi10_2022.jpg" width="420" alt="Android 17 na Redmi 10 2022: wersja Androida 17, jądro 4.19.325"></p>
 
@@ -16,7 +16,8 @@ Jak uruchomić czysty Android 16 i **Android 17** (obrazy GSI) na **Xiaomi Redmi
 |---|---|---|
 | [RestlessOS 17.0.0-202611021750](https://github.com/cawilliamson/treble_restlessos/releases) (na bazie GrapheneOS) | 17, poprawki zabezpieczeń 2026-10-05 | ✅ działa: LTE, VoLTE, Wi-Fi, 90 Hz, odcisk palca. Google Play tylko jako „sandboxed”, bez pełnych GApps |
 | [Infinity X 3.12 GAPPS (Doze-off)](https://github.com/Doze-off/ProjectInfinity-X_gsi/releases) | 16 QPR2, poprawki 2026-09-01 | ✅ działa: pełne usługi Google, VoLTE, Wi-Fi, odcisk palca |
-| [Infinity X 4.2 (Doze-off)](https://github.com/Doze-off/ProjectInfinity-X_gsi/releases) | 17 QPR0 | ❌ zawiesza się na logo MI na każdej bazie |
+| [Infinity X 4.2 GAPPS **20261127** (Doze-off)](https://github.com/Doze-off/ProjectInfinity-X_gsi/releases/tag/2026-11-27) | 17 QPR0, poprawki 2026-11-01 | ✅ działa na bazie Hyper UI: Sklep Play i usługi Google, LTE, VoLTE, Wi-Fi, 90 Hz |
+| Infinity X 4.2 GAPPS **20261120** (Doze-off) | 17 QPR0 | ❌ zawiesza się na logo MI |
 | Dowolne GSI na fabrycznym MIUI 14 (jądro 4.14) | 16 i 17 | ❌ zawiesza się na logo MI |
 | SabriniumROM Hyper UI (port One UI 8.0) | 16 | działa, ale mocno laguje |
 
@@ -26,7 +27,30 @@ Jak uruchomić czysty Android 16 i **Android 17** (obrazy GSI) na **Xiaomi Redmi
 - [SabriniumROM Hyper UI](https://xdaforums.com/t/rom-16-selene-hyper-ui-one-ui-8-0-port-for-redmi-10-10-2022-10-prime.4806829/) (autor: sabrinium0) zawiera **jądro 4.19** („LSM 4.19”, w `boot.img` razem z OrangeFox) oraz **vendor** dopasowany do tego jądra.
 - Moduły jądra są na partycji vendor, więc jądro i vendor muszą pochodzić z tego samego źródła. Jądro 4.19 na vendorze z MIUI też zawiesza się na logo.
 - Dlatego najpierw wgrywamy **całe Hyper UI jako bazę**, a potem podmieniamy tylko partycję `system` na GSI.
-- `netbpfload` w Androidzie 16/17 zawiera komunikaty w rodzaju „Android 25Q4 requires kernel 5.10”. **To nie jest przyczyna zawieszania:** w buildach Doze-off to tylko ostrzeżenie, a RestlessOS 17 startuje na jądrze 4.19. Infinity X 4.2 nie startuje z innego, nieustalonego powodu.
+- `netbpfload` w Androidzie 16/17 zawiera komunikaty w rodzaju „Android 25Q4 requires kernel 5.10”. **To nie jest przyczyna zawieszania:** w buildach Doze-off to tylko ostrzeżenie, a RestlessOS 17 startuje na jądrze 4.19. Infinity X 4.2 z 20.11 nie startował z innego, nieustalonego powodu; wydanie z 27.11 startuje.
+
+## Najpierw sprawdź przez DSU (bez kasowania danych)
+
+Jeśli masz już działające GSI na bazie Hyper UI, nowy obraz możesz uruchomić jako system tymczasowy (Dynamic System Updates). Obecny system i dane zostają. Sprawdzone z RestlessOS 17 jako systemem bazowym i Infinity X 4.2 z 27.11 jako gościem. Zrób mimo to kopię ważnych danych.
+
+1. Rozpakuj `.img.xz` do surowego `.img` i spakuj go jako gzip. Zanotuj rozmiar rozpakowanego obrazu w bajtach.
+   ```bash
+   xz -dkc obraz.img.xz > system.img
+   stat -c %s system.img
+   gzip -1 -c system.img > system.raw.gz
+   ```
+2. Skopiuj plik na telefon i uruchom systemowy instalator (w miejsce `ROZMIAR` wpisz liczbę z kroku 1):
+   ```powershell
+   adb push system.raw.gz /sdcard/Download/
+   ```
+   ```powershell
+   adb shell am start-activity -n com.android.dynsystem/com.android.dynsystem.VerificationActivity -a android.os.image.action.START_INSTALL -d file:///storage/emulated/0/Download/system.raw.gz --el KEY_SYSTEM_SIZE ROZMIAR --el KEY_USERDATA_SIZE 8589934592
+   ```
+3. Potwierdź na telefonie PIN-em lub odciskiem. Postęp widać w cichym powiadomieniu.
+4. Wybierz **Uruchom ponownie**. Zwykły restart (a przy zawieszeniu wymuszony) przywraca poprzedni system.
+5. Po teście usuń system tymczasowy przyciskiem **Odrzuć** w powiadomieniu.
+
+Dopiero gdy obraz startuje przez DSU, wgraj go na stałe skryptem `flash_gsi.ps1` (kasuje dane). Skrypt przyjmuje surowy `system.img`.
 
 ## Czego potrzebujesz
 
